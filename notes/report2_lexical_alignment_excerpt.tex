@@ -1,0 +1,38 @@
+\label{subsec:lexical_alignment}
+For rows requiring vocabulary induction, we establish a fine-grained token-level alignment between the original noisy post ($x$) and the finalized standard text ($\hat{y}$). Rather than treating the sequences as opaque parallel strings, an alignment $\pi = (o_1, o_2, \dots)$ is computed over the word-segmented sequences using a longest-common-subsequence matcher. Each operation $o_k$ is assigned a label from $\{\textsc{Equal}, \textsc{Replace}, \textsc{Delete}, \textsc{Insert}\}$. 
+
+This alignment yields several specific mappings:
+\begin{enumerate}
+    \item \textbf{One-to-one (\textsc{Replace}, $1{:}1$).} A single noisy token is rewritten as a single standard token (see example 1 of Table~\ref{tab:alignment_examples}).
+    \item \textbf{One-to-many (\textsc{Replace}, $1{:}N$).} An abbreviation expands into a multi-token standard form (see example 2 of Table~\ref{tab:alignment_examples}).
+    \item \textbf{Many-to-one (\textsc{Replace}, $M{:}1$).} Multiple noisy tokens collapse into a single standard token, or where emphatic repetitions align to a single target token (see example 3 of Table~\ref{tab:alignment_examples}).
+    \item \textbf{Deletion (\textsc{Delete}).} Noisy tokens with no standard counterpart, capturing discourse fillers, removed emoticons, or extreme elongations (see example 4 of Table~\ref{tab:alignment_examples}).
+    \item \textbf{Insertion (\textsc{Insert}).} Standard tokens with no noisy counterpart, occurring when the model reconstructs grammatical elements like dropped subjects.
+\end{enumerate}
+
+\begin{table}[h!]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}c P{0.28\columnwidth} Y Y@{}}
+\toprule
+No. & Mapping Type & Noisy Token(s) & Standard Token(s) \\
+\midrule
+1 & One-to-one ($1{:}1$)  & \textit{vs}             & \textit{với}               \\
+  &                       & \textit{iu}             & \textit{yêu}               \\
+\midrule
+2 & One-to-many ($1{:}N$) & \textit{nma}            & \textit{nhưng mà}          \\
+  &                       & \textit{bđs}            & \textit{bất động sản}      \\
+\midrule
+3 & Many-to-one ($M{:}1$) & \textit{cò men}         & \textit{comment}           \\
+  &                       & \textit{hay quá quá}    & \textit{hay quá}           \\
+\midrule
+4 & Deletion              & \textit{hài=))}         & \textit{hài}               \\
+\bottomrule
+\end{tabularx}
+\caption{Examples of specific alignment mappings between noisy and standard tokens.}
+\label{tab:alignment_examples}
+\end{table}
+
+
+Hard chunks ($M{:}N$) are recursively split into minimal sub-alignments via an LLM. Ultimately, this token-level alignment serves three key roles: (1) \emph{lexicon induction}, where deduplicated \textsc{Replace} operations form the released $(\textit{teencode}, \textit{standard})$ vocabulary, (2) \emph{fine-grained evaluation}, enabling per-label performance metrics (e.g., $1{:}1$ vs. $1{:}N$) rather than single corpus-level scores, and (3) \emph{supervision for sequence-labelling}, tagging noisy tokens with specific edit operations to recast normalization as an efficient, non-autoregressive tagging task.
